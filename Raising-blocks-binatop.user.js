@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Bina Top - ניקוי דף הבית והרחבת קטגוריות
+// @name         Bina Top - ניקוי דף הבית בלבד
 // @namespace    https://bina.top/
-// @version      4.0.0
-// @description  מסתיר את בלוקי דף הבית ומרחיב את הקטגוריות, בלי לגעת בסרגלי הצד הקבועים
+// @version      5.0.0
+// @description  מסתיר בלוקים בדף הבית בלבד ומרחיב את הקטגוריות, ללא שינוי בסרגלי הצד
 // @match        https://bina.top/*
 // @run-at       document-start
 // @grant        none
@@ -12,502 +12,326 @@
     'use strict';
 
     // ============================================================
-    // הגדרות
+    // שמות האלמנטים שהסקריפט עצמו משנה
     // ============================================================
 
-    const HOME_PATHS = [
-        '/',
-        '/categories'
-    ];
+    const STYLE_ID = 'bina-top-home-only-style';
+
+    const MODIFIED_CLASS =
+        'bina-top-home-modified';
 
 
     // ============================================================
-    // בדיקה האם אנחנו בדף הבית
+    // האם זה דף הקטגוריות?
     // ============================================================
 
-    function isHomePage() {
+    function isCategoriesPage() {
 
-        const path = location.pathname.replace(/\/+$/, '') || '/';
-
-        return HOME_PATHS.includes(path);
+        return (
+            document.body &&
+            document.body.classList.contains(
+                'page-categories'
+            )
+        );
     }
 
 
     // ============================================================
-    // CSS
+    // CSS - רק לדף הקטגוריות
+    //
+    // חשוב:
+    // אין כאן שום selector של:
+    //
+    // .sidebar-left
+    // .sidebar-right
+    // nav.sidebar
+    //
     // ============================================================
 
-    const style = document.createElement('style');
+    function addHomeStyle() {
 
-    style.id = 'bina-top-cleanup-style';
-
-    style.textContent = `
-
-        /* ========================================================
-           חשוב מאוד:
-           
-           לעולם לא לגעת ב:
-           
-           nav.sidebar-left
-           nav.sidebar-right
-           
-           אלה הסרגלים האפורים הקבועים של NodeBB.
-           ======================================================== */
-
-
-        /* ========================================================
-           1. הקרוסלה העליונה
-           ======================================================== */
-
-        body.page-categories .recent-cards-plugin {
-
-            display: none !important;
-
-            width: 0 !important;
-            height: 0 !important;
-            min-height: 0 !important;
-            max-height: 0 !important;
-
-            margin: 0 !important;
-            padding: 0 !important;
-            border: 0 !important;
+        if (document.getElementById(STYLE_ID)) {
+            return;
         }
 
+        const style =
+            document.createElement('style');
 
-        /* ========================================================
-           2. ה-wrapper של הקרוסלה
-           
-           רק בתוך #content!
-           
-           לא nav.sidebar!
-           ======================================================== */
+        style.id = STYLE_ID;
 
-        body.page-categories
-        #content
-        > [data-widget-area="header"] {
+        style.textContent = `
 
-            display: none !important;
+            /* ====================================================
+               הקרוסלה העליונה
+               ==================================================== */
 
-            width: 0 !important;
-            height: 0 !important;
-            min-height: 0 !important;
-            max-height: 0 !important;
+            body.page-categories
+            #content
+            .recent-cards-plugin {
 
-            margin: 0 !important;
-            padding: 0 !important;
-            border: 0 !important;
-        }
+                display: none !important;
 
+                height: 0 !important;
+                min-height: 0 !important;
+                max-height: 0 !important;
 
-        /* ========================================================
-           3. אזור הווידג'טים הימני של דף הבית
-           
-           זה:
-           
-           [data-widget-area="sidebar"]
-           
-           ולא:
-           
-           .sidebar-right
-           
-           ======================================================== */
+                width: 0 !important;
 
-        body.page-categories
-        #content
-        > .row
-        > [data-widget-area="sidebar"] {
-
-            display: none !important;
-
-            width: 0 !important;
-            max-width: 0 !important;
-            flex: 0 0 0 !important;
-
-            margin: 0 !important;
-            padding: 0 !important;
-        }
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+            }
 
 
-        /* ========================================================
-           4. עמודת הקטגוריות מקבלת 100%
-           
-           במקור:
-           
-           col-lg-9 = 75%
-           
-           עכשיו:
-           
-           100%
-           ======================================================== */
+            /* ====================================================
+               ה-wrapper של הקרוסלה
+               ==================================================== */
 
-        body.page-categories
-        #content
-        > .row
-        > .col-lg-9 {
+            body.page-categories
+            #content
+            > [data-widget-area="header"] {
 
-            width: 100% !important;
-            max-width: 100% !important;
-            flex: 0 0 100% !important;
+                display: none !important;
 
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }
+                height: 0 !important;
+                min-height: 0 !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+            }
 
 
-        /* ========================================================
-           5. רשימת הקטגוריות
-           ======================================================== */
+            /* ====================================================
+               עמודת הווידג'טים של דף הקטגוריות בלבד
+               ==================================================== */
 
-        body.page-categories
-        #content
-        .categories-list {
+            body.page-categories
+            #content
+            > .row
+            > [data-widget-area="sidebar"] {
 
-            width: 100% !important;
-            max-width: 100% !important;
+                display: none !important;
 
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }
+                width: 0 !important;
+                max-width: 0 !important;
 
+                flex: 0 0 0 !important;
 
-        /* ========================================================
-           6. ה-row של תוכן דף הבית
-           ======================================================== */
-
-        body.page-categories
-        #content
-        > .row {
-
-            width: 100% !important;
-            max-width: 100% !important;
-
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }
+                margin: 0 !important;
+                padding: 0 !important;
+            }
 
 
-        /* ========================================================
-           7. הקטגוריות עצמן
-           ======================================================== */
+            /* ====================================================
+               עמודת הקטגוריות
+               75% -> 100%
+               ==================================================== */
 
-        body.page-categories
-        #content
-        [component="categories/category"] {
+            body.page-categories
+            #content
+            > .row
+            > .col-lg-9 {
 
-            width: 100% !important;
-            max-width: 100% !important;
-        }
+                width: 100% !important;
+                max-width: 100% !important;
 
+                flex: 0 0 100% !important;
 
-        /* ========================================================
-           8. שמירת המבנה הפנימי של כל קטגוריה
-           
-           צד אחד:
-           col-lg-7
-           
-           צד שני:
-           col-lg-5
-           
-           רק על הרוחב החדש.
-           ======================================================== */
-
-        body.page-categories
-        #content
-        [component="categories/category"]
-        > .col-lg-7 {
-
-            width: 58.333333% !important;
-            max-width: 58.333333% !important;
-            flex: 0 0 58.333333% !important;
-        }
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
 
 
-        body.page-categories
-        #content
-        [component="categories/category"]
-        > .col-lg-5 {
+            /* ====================================================
+               רשימת הקטגוריות
+               ==================================================== */
 
-            width: 41.666667% !important;
-            max-width: 41.666667% !important;
-            flex: 0 0 41.666667% !important;
-        }
+            body.page-categories
+            #content
+            .categories-list {
 
+                width: 100% !important;
+                max-width: 100% !important;
 
-        /* ========================================================
-           9. ה-content עצמו
-           
-           לא נוגעים ב-layout-container
-           ולא בסרגלים האפורים.
-           ======================================================== */
-
-        body.page-categories
-        #content {
-
-            width: 100% !important;
-            max-width: 100% !important;
-        }
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
 
 
-        /* ========================================================
-           10. מניעת גלילה אופקית
-           ======================================================== */
+            /* ====================================================
+               הקטגוריות עצמן
+               ==================================================== */
 
-        html,
-        body {
+            body.page-categories
+            #content
+            [component="categories/category"] {
 
-            overflow-x: hidden !important;
-        }
+                width: 100% !important;
+                max-width: 100% !important;
+            }
 
-    `;
 
-    document.documentElement.appendChild(style);
+            /* ====================================================
+               הרוחב הפנימי של כל קטגוריה
+               ==================================================== */
+
+            body.page-categories
+            #content
+            [component="categories/category"]
+            > .col-lg-7 {
+
+                width: 58.333333% !important;
+                max-width: 58.333333% !important;
+
+                flex: 0 0 58.333333% !important;
+            }
+
+
+            body.page-categories
+            #content
+            [component="categories/category"]
+            > .col-lg-5 {
+
+                width: 41.666667% !important;
+                max-width: 41.666667% !important;
+
+                flex: 0 0 41.666667% !important;
+            }
+
+        `;
+
+        document.head.appendChild(style);
+    }
 
 
     // ============================================================
-    // החלת layout
+    // הסרת ה-CSS של הסקריפט
+    //
+    // חשוב במיוחד במעבר SPA של NodeBB.
     // ============================================================
 
-    function applyLayout() {
+    function removeHomeStyle() {
 
-        /*
-         * אם לא בדף הבית — לא עושים כלום.
-         *
-         * זה קריטי כדי שהסרגלים ושאר האתר
-         * יישארו רגילים בכל הדפים.
-         */
+        const style =
+            document.getElementById(STYLE_ID);
 
-        if (!isHomePage()) {
+        if (style) {
+            style.remove();
+        }
+    }
+
+
+    // ============================================================
+    // ניקוי inline styles שהסקריפט עצמו הוסיף
+    // ============================================================
+
+    function removeOurInlineStyles() {
+
+        const elements =
+            document.querySelectorAll(
+                '.' + MODIFIED_CLASS
+            );
+
+        elements.forEach(function (element) {
+
+            /*
+             * מחזירים רק properties שהסקריפט
+             * הזה עצמו שינה.
+             */
+
+            element.style.removeProperty(
+                'display'
+            );
+
+            element.style.removeProperty(
+                'height'
+            );
+
+            element.style.removeProperty(
+                'min-height'
+            );
+
+            element.style.removeProperty(
+                'max-height'
+            );
+
+            element.style.removeProperty(
+                'width'
+            );
+
+            element.style.removeProperty(
+                'max-width'
+            );
+
+            element.style.removeProperty(
+                'flex'
+            );
+
+            element.style.removeProperty(
+                'margin'
+            );
+
+            element.style.removeProperty(
+                'margin-left'
+            );
+
+            element.style.removeProperty(
+                'margin-right'
+            );
+
+            element.style.removeProperty(
+                'padding'
+            );
+
+            element.classList.remove(
+                MODIFIED_CLASS
+            );
+        });
+    }
+
+
+    // ============================================================
+    // הפעלה בדף הבית
+    // ============================================================
+
+    function applyHomeLayout() {
+
+        if (!isCategoriesPage()) {
+
+            /*
+             * לא דף הבית:
+             *
+             * הסר את ה-CSS שלנו.
+             */
+            removeHomeStyle();
+
             return;
         }
 
 
-        const content =
-            document.querySelector('#content');
+        addHomeStyle();
+    }
 
-        if (!content) {
+
+    // ============================================================
+    // מעקב אחרי שינויי NodeBB
+    // ============================================================
+
+    let timer = null;
+
+    function schedule() {
+
+        if (timer !== null) {
             return;
         }
 
+        timer = setTimeout(function () {
 
-        // ========================================================
-        // הקרוסלה
-        // ========================================================
+            timer = null;
 
-        const recentCards =
-            content.querySelector(
-                '.recent-cards-plugin'
-            );
+            applyHomeLayout();
 
-        if (recentCards) {
-
-            recentCards.style.setProperty(
-                'display',
-                'none',
-                'important'
-            );
-
-            recentCards.style.setProperty(
-                'height',
-                '0',
-                'important'
-            );
-
-            recentCards.style.setProperty(
-                'margin',
-                '0',
-                'important'
-            );
-
-            recentCards.style.setProperty(
-                'padding',
-                '0',
-                'important'
-            );
-        }
-
-
-        // ========================================================
-        // header של הקרוסלה
-        // ========================================================
-
-        const headerArea =
-            content.querySelector(
-                ':scope > [data-widget-area="header"]'
-            );
-
-        if (headerArea) {
-
-            headerArea.style.setProperty(
-                'display',
-                'none',
-                'important'
-            );
-
-            headerArea.style.setProperty(
-                'height',
-                '0',
-                'important'
-            );
-
-            headerArea.style.setProperty(
-                'min-height',
-                '0',
-                'important'
-            );
-
-            headerArea.style.setProperty(
-                'margin',
-                '0',
-                'important'
-            );
-
-            headerArea.style.setProperty(
-                'padding',
-                '0',
-                'important'
-            );
-        }
-
-
-        // ========================================================
-        // row ראשי
-        // ========================================================
-
-        const mainRow =
-            content.querySelector(
-                ':scope > .row'
-            );
-
-        if (!mainRow) {
-            return;
-        }
-
-
-        // ========================================================
-        // עמודת הקטגוריות
-        // ========================================================
-
-        const categoriesColumn =
-            mainRow.querySelector(
-                ':scope > .col-lg-9'
-            );
-
-        if (categoriesColumn) {
-
-            categoriesColumn.style.setProperty(
-                'width',
-                '100%',
-                'important'
-            );
-
-            categoriesColumn.style.setProperty(
-                'max-width',
-                '100%',
-                'important'
-            );
-
-            categoriesColumn.style.setProperty(
-                'flex',
-                '0 0 100%',
-                'important'
-            );
-
-            categoriesColumn.style.setProperty(
-                'margin-left',
-                '0',
-                'important'
-            );
-
-            categoriesColumn.style.setProperty(
-                'margin-right',
-                '0',
-                'important'
-            );
-        }
-
-
-        // ========================================================
-        // אזור הווידג'טים בלבד
-        //
-        // שים לב:
-        //
-        // אנחנו מחפשים data-widget-area="sidebar"
-        //
-        // ולא:
-        //
-        // nav.sidebar-right
-        // nav.sidebar-left
-        //
-        // ========================================================
-
-        const widgetSidebar =
-            mainRow.querySelector(
-                ':scope > [data-widget-area="sidebar"]'
-            );
-
-        if (widgetSidebar) {
-
-            widgetSidebar.style.setProperty(
-                'display',
-                'none',
-                'important'
-            );
-
-            widgetSidebar.style.setProperty(
-                'width',
-                '0',
-                'important'
-            );
-
-            widgetSidebar.style.setProperty(
-                'max-width',
-                '0',
-                'important'
-            );
-
-            widgetSidebar.style.setProperty(
-                'flex',
-                '0 0 0',
-                'important'
-            );
-
-            widgetSidebar.style.setProperty(
-                'margin',
-                '0',
-                'important'
-            );
-
-            widgetSidebar.style.setProperty(
-                'padding',
-                '0',
-                'important'
-            );
-        }
-
-
-        // ========================================================
-        // רשימת קטגוריות
-        // ========================================================
-
-        const categoriesList =
-            content.querySelector(
-                '.categories-list'
-            );
-
-        if (categoriesList) {
-
-            categoriesList.style.setProperty(
-                'width',
-                '100%',
-                'important'
-            );
-
-            categoriesList.style.setProperty(
-                'max-width',
-                '100%',
-                'important'
-            );
-        }
+        }, 50);
     }
 
 
@@ -515,79 +339,27 @@
     // Observer
     // ============================================================
 
-    let scheduled = false;
-
-    function scheduleApply() {
-
-        if (scheduled) {
-            return;
-        }
-
-        scheduled = true;
-
-        requestAnimationFrame(function () {
-
-            scheduled = false;
-
-            applyLayout();
-
-        });
-    }
-
-
-    // ============================================================
-    // הפעלה
-    // ============================================================
-
-    function start() {
-
-        /*
-         * אם אנחנו בדף הבית — ניישם את השינוי.
-         *
-         * אם לא — לא נוגעים בכלום.
-         */
-        scheduleApply();
-
-
-        // --------------------------------------------------------
-        // NodeBB AJAX navigation
-        // --------------------------------------------------------
-
-        if (window.jQuery) {
-
-            jQuery(window).on(
-                'action:ajaxify.end',
-                function () {
-
-                    /*
-                     * אחרי מעבר לדף אחר:
-                     *
-                     * אם זה לא דף הבית,
-                     * applyLayout() פשוט יוצא.
-                     */
-
-                    setTimeout(
-                        scheduleApply,
-                        50
-                    );
-
-                    setTimeout(
-                        scheduleApply,
-                        300
-                    );
-                }
-            );
-        }
-
-
-        // --------------------------------------------------------
-        // MutationObserver
-        // --------------------------------------------------------
+    function startObserver() {
 
         const observer =
-            new MutationObserver(function () {
+            new MutationObserver(function (mutations) {
 
-                scheduleApply();
+                let relevant = false;
+
+                for (const mutation of mutations) {
+
+                    if (
+                        mutation.type === 'childList' ||
+                        mutation.type === 'attributes'
+                    ) {
+                        relevant = true;
+                        break;
+                    }
+                }
+
+                if (relevant) {
+                    schedule();
+                }
 
             });
 
@@ -596,35 +368,97 @@
             document.documentElement,
             {
                 childList: true,
-                subtree: true
+                subtree: true,
+                attributes: true,
+                attributeFilter: [
+                    'class'
+                ]
             }
         );
+    }
 
 
-        // --------------------------------------------------------
-        // ניווט בדפדפן
-        // --------------------------------------------------------
+    // ============================================================
+    // NodeBB Ajax navigation
+    // ============================================================
+
+    function setupNavigation() {
+
+        /*
+         * NodeBB משתמש ב-Ajaxify.
+         *
+         * לכן כאשר עוברים:
+         *
+         * דף הבית -> נושא
+         *
+         * ה-body משתנה מ:
+         *
+         * page-categories
+         *
+         * ל:
+         *
+         * page-topic
+         *
+         * ואז ה-CSS שלנו מוסר.
+         */
+
+        if (window.jQuery) {
+
+            jQuery(document).on(
+                'action:ajaxify.end',
+                function () {
+
+                    schedule();
+
+                }
+            );
+        }
+
 
         window.addEventListener(
             'popstate',
             function () {
 
                 setTimeout(
-                    scheduleApply,
-                    100
+                    schedule,
+                    50
                 );
 
             }
         );
+    }
 
 
-        // --------------------------------------------------------
-        // הרצות ביטחון
-        // --------------------------------------------------------
+    // ============================================================
+    // הפעלה ראשונית
+    // ============================================================
 
-        setTimeout(scheduleApply, 100);
-        setTimeout(scheduleApply, 500);
-        setTimeout(scheduleApply, 1000);
+    function start() {
+
+        applyHomeLayout();
+
+        startObserver();
+
+        setupNavigation();
+
+        /*
+         * הרצות נוספות בגלל טעינה דינמית.
+         */
+
+        setTimeout(
+            applyHomeLayout,
+            100
+        );
+
+        setTimeout(
+            applyHomeLayout,
+            500
+        );
+
+        setTimeout(
+            applyHomeLayout,
+            1000
+        );
     }
 
 
@@ -632,12 +466,17 @@
     // DOM Ready
     // ============================================================
 
-    if (document.readyState === 'loading') {
+    if (
+        document.readyState ===
+        'loading'
+    ) {
 
         document.addEventListener(
             'DOMContentLoaded',
             start,
-            { once: true }
+            {
+                once: true
+            }
         );
 
     } else {
