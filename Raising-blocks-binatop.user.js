@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Bina Top - הסתרת בלוקים
+// @name         Bina Top - ניקוי דף הבית והרחבת קטגוריות
 // @namespace    https://bina.top/
-// @version      2.0.0
-// @description  מסתיר בלוקים מדף הבית ללא השארת רווחים
+// @version      3.0.0
+// @description  מסתיר את הבלוקים המיותרים ומרחיב את הקטגוריות על כל השטח שהתפנה
 // @match        https://bina.top/*
 // @run-at       document-start
 // @grant        none
@@ -19,201 +19,359 @@
 
     style.textContent = `
 
-        /*
-         * מחלקה כללית להסתרה מוחלטת.
-         *
-         * display:none מבטל גם:
-         * - גובה
-         * - margin
-         * - padding
-         * - gap בתוך flex/grid
-         * - מקום בפריסה
-         */
-        .bina-top-hidden {
+        /* ========================================================
+           1. הסתרה מוחלטת של הקרוסלה העליונה
+           ======================================================== */
+
+        .recent-cards-plugin {
             display: none !important;
-            visibility: hidden !important;
+
             width: 0 !important;
             height: 0 !important;
-            min-width: 0 !important;
             min-height: 0 !important;
-            max-width: 0 !important;
             max-height: 0 !important;
+
             margin: 0 !important;
             padding: 0 !important;
             border: 0 !important;
         }
 
-        /*
-         * הקרוסלה העליונה.
-         *
-         * חשוב להסתיר גם את ה-wrapper
-         * וגם את האלמנט עצמו.
-         */
-        .recent-cards-plugin.bina-top-hidden,
-        .recent-cards-plugin.bina-top-hidden *,
-        .bina-recent-wrapper-hidden {
-            display: none !important;
-        }
 
-        /*
-         * הסרת מרווחים שנשארים ב-header
-         * לאחר הסרת הקרוסלה.
-         */
+        /* ========================================================
+           2. ביטול ה-wrapper של אזור הקרוסלה
+           ======================================================== */
+
         [data-widget-area="header"] {
-            transition: none !important;
+            display: none !important;
+
+            width: 0 !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: 0 !important;
+
+            margin: 0 !important;
+            padding: 0 !important;
         }
 
-        /*
-         * אחרי הסתרת הקרוסלה, אין צורך ברווח
-         * שה-container הראשי נותן בין האלמנטים.
-         */
+
+        /* ========================================================
+           3. הסתרת כל ה-SIDEBAR
+           
+           זה החלק שהיה חסר קודם!
+           
+           ה-sidebar הוא col-lg-3 ולכן הוא תופס 25%
+           מהמסך גם כשהכרטיסים שבתוכו מוסתרים.
+           ======================================================== */
+
+        #content > .row > [data-widget-area="sidebar"] {
+            display: none !important;
+
+            width: 0 !important;
+            max-width: 0 !important;
+            flex: 0 0 0 !important;
+
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+
+        /* ========================================================
+           4. הרחבת עמודת הקטגוריות ל-100%
+           
+           במקור:
+           
+           col-lg-9
+           
+           כלומר 75%.
+           
+           עכשיו:
+           
+           100%.
+           ======================================================== */
+
+        #content > .row > .col-lg-9 {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+
+            margin: 0 !important;
+        }
+
+
+        /* ========================================================
+           5. הקטגוריות עצמן
+           ======================================================== */
+
+        #content > .row > .col-lg-9 > .categories-list {
+            width: 100% !important;
+            max-width: 100% !important;
+
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+        }
+
+
+        /* ========================================================
+           6. הסרת רווחים מיותרים של ה-row
+           ======================================================== */
+
+        #content > .row {
+            width: 100% !important;
+            max-width: 100% !important;
+
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
+
+        /* ========================================================
+           7. כל קטגוריה מקבלת את כל רוחב אזור הקטגוריות
+           ======================================================== */
+
+        #content .categories-list > [component="categories/category"] {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+
+        /* ========================================================
+           8. בתוך כל קטגוריה:
+           
+           המבנה המקורי הוא:
+           
+           col-lg-7  = פרטי הקטגוריה
+           col-lg-5  = סטטיסטיקות + פוסט אחרון
+           
+           נשמור על היחס הזה, אבל על כל הרוחב החדש.
+           ======================================================== */
+
+        #content
+        [component="categories/category"]
+        > .col-lg-7 {
+            width: 58.333333% !important;
+            max-width: 58.333333% !important;
+            flex: 0 0 58.333333% !important;
+        }
+
+
+        #content
+        [component="categories/category"]
+        > .col-lg-5 {
+            width: 41.666667% !important;
+            max-width: 41.666667% !important;
+            flex: 0 0 41.666667% !important;
+        }
+
+
+        /* ========================================================
+           9. ביטול הגבלת הרוחב של container פנימי
+           ======================================================== */
+
         #content {
-            transition: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
         }
 
-        /*
-         * הסתרת ה-sidebar cards שסומנו.
-         */
-        [data-widget-area="sidebar"] .bina-top-hidden,
-        [data-widget-area="sidebar"] .bina-top-hidden + * {
-            margin-top: 0 !important;
+
+        /* ========================================================
+           10. מניעת overflow אופקי
+           ======================================================== */
+
+        html,
+        body {
+            overflow-x: hidden !important;
         }
 
     `;
 
-    // אם documentElement כבר קיים - מוסיפים מיד.
-    // אחרת נחכה ליצירתו.
-    if (document.documentElement) {
-        document.documentElement.appendChild(style);
-    } else {
-        document.addEventListener('DOMContentLoaded', function () {
-            document.documentElement.appendChild(style);
-        }, { once: true });
-    }
+    document.documentElement.appendChild(style);
 
 
     // ============================================================
-    // פונקציה להסתרה מוחלטת
+    // פונקציה שמיישמת גם inline styles
     // ============================================================
 
-    function hideCompletely(element) {
+    function fixLayout() {
 
-        if (!element) {
+        const content = document.querySelector('#content');
+
+        if (!content) {
             return;
         }
 
-        element.classList.add('bina-top-hidden');
 
-        /*
-         * גם inline style, כדי לנצח CSS של NodeBB,
-         * Slick, Bootstrap וכו'.
-         */
-        element.style.setProperty(
-            'display',
-            'none',
-            'important'
-        );
+        // --------------------------------------------------------
+        // הסתרת אזור ה-header
+        // --------------------------------------------------------
 
-        element.style.setProperty(
-            'margin',
-            '0',
-            'important'
-        );
+        const header =
+            content.querySelector('[data-widget-area="header"]');
 
-        element.style.setProperty(
-            'padding',
-            '0',
-            'important'
-        );
+        if (header) {
 
-        element.style.setProperty(
-            'height',
-            '0',
-            'important'
-        );
+            header.style.setProperty(
+                'display',
+                'none',
+                'important'
+            );
 
-        element.style.setProperty(
-            'min-height',
-            '0',
-            'important'
-        );
+            header.style.setProperty(
+                'height',
+                '0',
+                'important'
+            );
 
-        element.style.setProperty(
-            'max-height',
-            '0',
-            'important'
-        );
-    }
+            header.style.setProperty(
+                'min-height',
+                '0',
+                'important'
+            );
 
+            header.style.setProperty(
+                'margin',
+                '0',
+                'important'
+            );
 
-    // ============================================================
-    // מציאת כרטיס לפי הכותרת שלו
-    // ============================================================
-
-    function findCardByTitle(title) {
-
-        const headers = document.querySelectorAll(
-            '.card-header'
-        );
-
-        for (const header of headers) {
-
-            const text = header.textContent
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            if (text.includes(title)) {
-
-                /*
-                 * ב-HTML של האתר הכותרת נמצאת בתוך:
-                 *
-                 * <div class="card mb-3">
-                 *
-                 * ולכן זה ה-wrapper שאנחנו רוצים להעלים.
-                 */
-                const card = header.closest('.card');
-
-                if (card) {
-                    return card;
-                }
-            }
+            header.style.setProperty(
+                'padding',
+                '0',
+                'important'
+            );
         }
 
-        return null;
-    }
 
+        // --------------------------------------------------------
+        // מציאת ה-row הראשי
+        // --------------------------------------------------------
 
-    // ============================================================
-    // הסתרת "תגיות פופולריות"
-    // ============================================================
+        const row = content.querySelector(
+            ':scope > .row'
+        );
 
-    function hidePopularTags() {
-
-        const card = findCardByTitle('תגיות פופולריות');
-
-        if (!card) {
+        if (!row) {
             return;
         }
 
-        hideCompletely(card);
 
-        /*
-         * אם Bootstrap/Flex השאירו margin או gap
-         * על אלמנט אב מיותר, נבדוק את המבנה.
-         */
-        const sidebar = card.closest(
-            '[data-widget-area="sidebar"]'
-        );
+        // --------------------------------------------------------
+        // מציאת עמודת הקטגוריות
+        // --------------------------------------------------------
+
+        const categoriesColumn =
+            row.querySelector(':scope > .col-lg-9');
+
+
+        if (categoriesColumn) {
+
+            categoriesColumn.style.setProperty(
+                'width',
+                '100%',
+                'important'
+            );
+
+            categoriesColumn.style.setProperty(
+                'max-width',
+                '100%',
+                'important'
+            );
+
+            categoriesColumn.style.setProperty(
+                'flex',
+                '0 0 100%',
+                'important'
+            );
+
+            categoriesColumn.style.setProperty(
+                'margin',
+                '0',
+                'important'
+            );
+        }
+
+
+        // --------------------------------------------------------
+        // מציאת ה-sidebar
+        // --------------------------------------------------------
+
+        const sidebar =
+            row.querySelector(
+                ':scope > [data-widget-area="sidebar"]'
+            );
+
 
         if (sidebar) {
 
-            /*
-             * לא מסתירים את כל ה-sidebar!
-             *
-             * רק מנקים את המרווח של הכרטיס שהוסר.
-             */
-            card.style.setProperty(
-                'margin-bottom',
+            sidebar.style.setProperty(
+                'display',
+                'none',
+                'important'
+            );
+
+            sidebar.style.setProperty(
+                'width',
+                '0',
+                'important'
+            );
+
+            sidebar.style.setProperty(
+                'max-width',
+                '0',
+                'important'
+            );
+
+            sidebar.style.setProperty(
+                'flex',
+                '0 0 0',
+                'important'
+            );
+
+            sidebar.style.setProperty(
+                'margin',
+                '0',
+                'important'
+            );
+
+            sidebar.style.setProperty(
+                'padding',
+                '0',
+                'important'
+            );
+        }
+
+
+        // --------------------------------------------------------
+        // הרחבת רשימת הקטגוריות
+        // --------------------------------------------------------
+
+        const categoriesList =
+            categoriesColumn?.querySelector(
+                ':scope > .categories-list'
+            );
+
+
+        if (categoriesList) {
+
+            categoriesList.style.setProperty(
+                'width',
+                '100%',
+                'important'
+            );
+
+            categoriesList.style.setProperty(
+                'max-width',
+                '100%',
+                'important'
+            );
+
+            categoriesList.style.setProperty(
+                'margin-left',
+                '0',
+                'important'
+            );
+
+            categoriesList.style.setProperty(
+                'margin-right',
                 '0',
                 'important'
             );
@@ -222,188 +380,25 @@
 
 
     // ============================================================
-    // הסתרת "משתמשים מחוברים"
-    // ============================================================
-
-    function hideOnlineUsers() {
-
-        const card = findCardByTitle('משתמשים מחוברים');
-
-        if (!card) {
-            return;
-        }
-
-        hideCompletely(card);
-    }
-
-
-    // ============================================================
-    // הסתרת הקרוסלה העליונה
-    // ============================================================
-
-    function hideRecentCards() {
-
-        const recent = document.querySelector(
-            '.recent-cards-plugin'
-        );
-
-        if (!recent) {
-            return;
-        }
-
-        /*
-         * קודם מסתירים את הקרוסלה עצמה.
-         */
-        hideCompletely(recent);
-
-
-        /*
-         * עכשיו מטפסים כלפי מעלה ומחפשים wrapper
-         * שלא נשאר ממנו שום תוכן.
-         *
-         * הקרוסלה נמצאת בתוך:
-         *
-         * [data-widget-area="header"]
-         *
-         * ולכן ניתן לנקות גם את ה-wrapper
-         * אם הוא מכיל רק את הקרוסלה.
-         */
-
-        const headerArea = recent.closest(
-            '[data-widget-area="header"]'
-        );
-
-        if (headerArea) {
-
-            /*
-             * אם אחרי ההסתרה אין שום תוכן
-             * משמעותי אחר ב-header — מסתירים אותו.
-             */
-            const visibleChildren = Array.from(
-                headerArea.children
-            ).filter(function (child) {
-
-                return !child.classList.contains(
-                    'bina-top-hidden'
-                );
-
-            });
-
-            if (visibleChildren.length === 0) {
-
-                hideCompletely(headerArea);
-
-            }
-        }
-    }
-
-
-    // ============================================================
-    // ניקוי wrapper ריק
-    // ============================================================
-
-    function removeEmptyWrappers() {
-
-        /*
-         * רק wrappers שאנחנו יודעים בוודאות
-         * שקשורים לאזורים שהסתרנו.
-         */
-
-        const header = document.querySelector(
-            '[data-widget-area="header"]'
-        );
-
-        if (header) {
-
-            const visibleElements = Array.from(
-                header.children
-            ).filter(function (element) {
-
-                const style =
-                    window.getComputedStyle(element);
-
-                return (
-                    style.display !== 'none' &&
-                    element.offsetHeight > 0
-                );
-
-            });
-
-            if (visibleElements.length === 0) {
-                hideCompletely(header);
-            }
-        }
-    }
-
-
-    // ============================================================
     // הפעלה
     // ============================================================
 
-    function applyHiding() {
+    function start() {
 
-        /*
-         * רק בדף הקטגוריות / דף הבית.
-         *
-         * כך הסקריפט לא יתחיל להעלים כרטיסים
-         * מדפים אחרים בפורום.
-         */
-        const isHomePage =
-            document.body &&
-            (
-                document.body.classList.contains(
-                    'page-categories'
-                ) ||
-                location.pathname === '/' ||
-                location.pathname === '/categories'
-            );
-
-        if (!isHomePage) {
-            return;
-        }
+        fixLayout();
 
 
-        hideRecentCards();
+        // --------------------------------------------------------
+        // NodeBB טוען חלקים מהעמוד דינמית.
+        // לכן צריך לעקוב אחרי שינויים.
+        // --------------------------------------------------------
 
-        hidePopularTags();
+        const observer =
+            new MutationObserver(function () {
 
-        hideOnlineUsers();
+                fixLayout();
 
-        removeEmptyWrappers();
-    }
-
-
-    // ============================================================
-    // MutationObserver
-    // ============================================================
-
-    let scheduled = false;
-
-    function scheduleApply() {
-
-        if (scheduled) {
-            return;
-        }
-
-        scheduled = true;
-
-        requestAnimationFrame(function () {
-
-            scheduled = false;
-
-            applyHiding();
-
-        });
-    }
-
-
-    function startObserver() {
-
-        const observer = new MutationObserver(function () {
-
-            scheduleApply();
-
-        });
+            });
 
 
         observer.observe(
@@ -415,40 +410,56 @@
         );
 
 
-        /*
-         * הרצה ראשונית
-         */
-        scheduleApply();
+        // --------------------------------------------------------
+        // Ajaxify של NodeBB
+        // --------------------------------------------------------
+
+        if (window.jQuery) {
+
+            jQuery(document).on(
+                'action:ajaxify.end',
+                function () {
+
+                    setTimeout(
+                        fixLayout,
+                        50
+                    );
+
+                    setTimeout(
+                        fixLayout,
+                        300
+                    );
+
+                }
+            );
+        }
 
 
-        /*
-         * NodeBB משתמש ב-Ajaxify,
-         * לכן צריך להריץ שוב גם במעבר בין דפים
-         * ללא רענון מלא.
-         */
+        // --------------------------------------------------------
+        // שינוי כתובת / ניווט
+        // --------------------------------------------------------
+
         window.addEventListener(
             'popstate',
-            scheduleApply
-        );
-
-
-        document.addEventListener(
-            'click',
             function () {
 
                 setTimeout(
-                    scheduleApply,
-                    50
+                    fixLayout,
+                    100
                 );
 
-                setTimeout(
-                    scheduleApply,
-                    300
-                );
-
-            },
-            true
+            }
         );
+
+
+        // --------------------------------------------------------
+        // כמה הרצות ביטחון
+        // --------------------------------------------------------
+
+        setTimeout(fixLayout, 100);
+        setTimeout(fixLayout, 500);
+        setTimeout(fixLayout, 1000);
+        setTimeout(fixLayout, 2000);
     }
 
 
@@ -460,13 +471,13 @@
 
         document.addEventListener(
             'DOMContentLoaded',
-            startObserver,
+            start,
             { once: true }
         );
 
     } else {
 
-        startObserver();
+        start();
 
     }
 
